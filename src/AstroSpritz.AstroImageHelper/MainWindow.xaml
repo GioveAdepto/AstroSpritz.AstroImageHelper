@@ -1,0 +1,301 @@
+<Window x:Class="AstroSpritz.AstroImageHelper.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="AstroSpritz · AstroImageHelper"
+        Width="1180" Height="820" MinWidth="960" MinHeight="660"
+        WindowStartupLocation="CenterScreen"
+        Language="it-IT"
+        FontFamily="{StaticResource UiFont}" FontSize="13"
+        Foreground="{StaticResource Fg}"
+        Background="{StaticResource SkyBackground}"
+        Closing="Window_Closing">
+
+    <Grid>
+        <!-- Qualche stella decorativa sullo sfondo -->
+        <Canvas IsHitTestVisible="False" Opacity="0.55">
+            <Ellipse Canvas.Left="420" Canvas.Top="22" Width="2" Height="2" Fill="White"/>
+            <Ellipse Canvas.Left="610" Canvas.Top="58" Width="1.5" Height="1.5" Fill="White"/>
+            <Ellipse Canvas.Left="760" Canvas.Top="18" Width="2.5" Height="2.5" Fill="#CFC4FF"/>
+            <Ellipse Canvas.Left="905" Canvas.Top="64" Width="1.5" Height="1.5" Fill="White"/>
+            <Ellipse Canvas.Left="1020" Canvas.Top="30" Width="2" Height="2" Fill="#FFD6E8"/>
+            <Ellipse Canvas.Left="1110" Canvas.Top="76" Width="1.5" Height="1.5" Fill="White"/>
+            <Ellipse Canvas.Left="540" Canvas.Top="84" Width="1" Height="1" Fill="White"/>
+        </Canvas>
+
+        <DockPanel Margin="24,18,24,20">
+            <!-- ===================== Header ===================== -->
+            <Grid DockPanel.Dock="Top" Margin="0,0,0,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <!-- Logo: pianeta con anello -->
+                <Grid Width="52" Height="52" Margin="0,0,14,0">
+                    <Ellipse Width="40" Height="40">
+                        <Ellipse.Fill>
+                            <RadialGradientBrush GradientOrigin="0.3,0.3">
+                                <GradientStop Color="#F7C9A0" Offset="0"/>
+                                <GradientStop Color="#C8743E" Offset="0.55"/>
+                                <GradientStop Color="#5A2A18" Offset="1"/>
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
+                    <Ellipse Width="56" Height="16" StrokeThickness="2.5" Stroke="{StaticResource AccentGradient}">
+                        <Ellipse.RenderTransform>
+                            <RotateTransform Angle="-18" CenterX="28" CenterY="8"/>
+                        </Ellipse.RenderTransform>
+                    </Ellipse>
+                </Grid>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock FontSize="26" FontWeight="Bold">
+                        <Run Text="Astro" Foreground="{StaticResource Fg}"/><Run Text="ImageHelper" Foreground="{StaticResource AccentGradient}"/>
+                    </TextBlock>
+                    <TextBlock Foreground="{StaticResource Muted}"
+                               Text="Prepara le cartelle della sessione prima di elaborare in PixInsight, Siril, Photoshop o nel tuo software."/>
+                </StackPanel>
+            </Grid>
+
+            <TabControl>
+                <!-- ======================= NUOVA SESSIONE ======================= -->
+                <TabItem Header="✦  Nuova sessione">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.05*"/>
+                            <ColumnDefinition Width="18"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="0,0,6,0">
+
+                                <!-- Card: workflow -->
+                                <Border Style="{StaticResource Card}">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="1 · Modello di workflow"/>
+                                        <ComboBox x:Name="PresetCombo" Margin="0,10,0,0" SelectionChanged="SessionInput_Changed"/>
+                                        <TextBlock x:Name="PresetDescription" TextWrapping="Wrap" Margin="2,8,0,0"
+                                                   Foreground="{StaticResource Muted}"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Card: archivio -->
+                                <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="2 · Soggetto e archivio"/>
+
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Cartella radice dell'archivio"/>
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="Sfoglia…" Margin="8,0,0,0" Click="BrowseBase_Click"/>
+                                            <TextBox x:Name="BaseFolderBox" TextChanged="SessionInput_Changed"/>
+                                        </DockPanel>
+
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="12"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Style="{StaticResource FieldLabel}" Text="Categoria"/>
+                                                <ComboBox x:Name="CategoryCombo" IsEditable="True"
+                                                          TextBoxBase.TextChanged="Category_Changed"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Style="{StaticResource FieldLabel}" Text="Tipo di oggetto"/>
+                                                <ComboBox x:Name="ObjectTypeCombo" IsEditable="True"
+                                                          TextBoxBase.TextChanged="SessionInput_Changed"/>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="12"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Style="{StaticResource FieldLabel}" Text="Soggetto (es. M31, NGC7000, Giove)"/>
+                                                <TextBox x:Name="TargetBox" TextChanged="SessionInput_Changed"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Style="{StaticResource FieldLabel}" Text="Strumento (o TerzeParti)"/>
+                                                <ComboBox x:Name="InstrumentCombo" IsEditable="True"
+                                                          TextBoxBase.TextChanged="SessionInput_Changed"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Card: notti -->
+                                <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="3 · Notti di ripresa"/>
+                                        <TextBlock Style="{StaticResource FieldLabel}"
+                                                   Text="Una notte per una singola integrazione, più notti se le unisci"/>
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="Rimuovi" Margin="8,0,0,0" Click="RemoveNight_Click"/>
+                                            <Button DockPanel.Dock="Right" Content="+ Aggiungi notte" Margin="8,0,0,0" Click="AddNight_Click"/>
+                                            <DatePicker x:Name="NightPicker"/>
+                                        </DockPanel>
+                                        <ListBox x:Name="NightsList" Height="84" Margin="0,8,0,0"
+                                                 ItemStringFormat="{}{0:dddd d MMMM yyyy}"/>
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Nome della cartella data con più notti"/>
+                                        <ComboBox x:Name="DateFormatCombo" SelectionChanged="SessionInput_Changed">
+                                            <ComboBoxItem Tag="Elenco" Content="Elenco notti  ·  2026-12-05+06+08"/>
+                                            <ComboBoxItem Tag="Intervallo" Content="Intervallo + n° notti  ·  2026-12-05~08_3N"/>
+                                            <ComboBoxItem Tag="Mese" Content="Mese + n° notti  ·  2026-12_3N"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Card: opzioni -->
+                                <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="4 · Struttura e opzioni"/>
+                                        <CheckBox x:Name="ArchiveCheck" Margin="0,10,0,0"
+                                                  Content="Usa la struttura d'archivio (se disattivo crea tutto nella radice, come lo script)"
+                                                  Checked="SessionInput_Changed" Unchecked="SessionInput_Changed"/>
+                                        <TextBlock Style="{StaticResource FieldLabel}"
+                                                   Text="Token: {categoria} {tipo} {target} {strumento} {date} {year} {preset}"/>
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="Predefinita" Margin="8,0,0,0" Click="ResetPattern_Click"/>
+                                            <TextBox x:Name="PatternBox" FontFamily="{StaticResource MonoFont}" TextChanged="SessionInput_Changed"/>
+                                        </DockPanel>
+                                        <WrapPanel Margin="0,10,0,0">
+                                            <CheckBox x:Name="OpenExplorerCheck" Content="Apri in Esplora risorse"/>
+                                            <CheckBox x:Name="LaunchSoftwareCheck" Content="Avvia il software del modello"/>
+                                            <CheckBox x:Name="SessionInfoCheck" Content="Crea SESSIONE.txt"/>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <Button Content="✦  Crea cartelle" Style="{StaticResource PrimaryButton}"
+                                        HorizontalAlignment="Left" Margin="0,18,0,12" Click="Create_Click"/>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <!-- Colonna destra: anteprima, passi, log -->
+                        <Grid Grid.Column="2">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="2*"/>
+                                <RowDefinition Height="14"/>
+                                <RowDefinition Height="1.3*"/>
+                                <RowDefinition Height="14"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Border Grid.Row="0" Style="{StaticResource Card}">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource CardTitle}" Text="Anteprima" Margin="0,0,0,10"/>
+                                    <TextBox x:Name="PreviewBox" Style="{StaticResource CodeBox}" IsReadOnly="True"/>
+                                </DockPanel>
+                            </Border>
+                            <Border Grid.Row="2" Style="{StaticResource Card}">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource CardTitle}" Text="Passi del workflow" Margin="0,0,0,10"/>
+                                    <TextBox x:Name="StepsBox" Style="{StaticResource CodeBox}" IsReadOnly="True"
+                                             FontFamily="{StaticResource UiFont}" FontSize="13"
+                                             TextWrapping="Wrap" HorizontalScrollBarVisibility="Disabled"/>
+                                </DockPanel>
+                            </Border>
+                            <Border Grid.Row="4" Style="{StaticResource Card}">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource CardTitle}" Text="Log" Margin="0,0,0,10"/>
+                                    <TextBox x:Name="LogBox" Style="{StaticResource CodeBox}" IsReadOnly="True"/>
+                                </DockPanel>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </TabItem>
+
+                <!-- ======================= MODELLI ======================= -->
+                <TabItem Header="◐  Modelli di workflow">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="320"/>
+                            <ColumnDefinition Width="18"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Style="{StaticResource Card}">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Top" Style="{StaticResource CardTitle}" Text="I tuoi modelli" Margin="0,0,0,10"/>
+                                <WrapPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                                    <Button Content="+ Nuovo" Click="NewPreset_Click" Margin="0,0,6,6"/>
+                                    <Button Content="Duplica" Click="DuplicatePreset_Click" Margin="0,0,6,6"/>
+                                    <Button Content="Elimina" Click="DeletePreset_Click" Margin="0,0,6,6"/>
+                                    <Button Content="Ripristina predefiniti" Click="ResetPresets_Click" Margin="0,0,6,6"/>
+                                </WrapPanel>
+                                <ListBox x:Name="PresetList" SelectionChanged="PresetList_SelectionChanged"/>
+                            </DockPanel>
+                        </Border>
+
+                        <Border Grid.Column="2" Style="{StaticResource Card}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <StackPanel Grid.Row="0">
+                                    <TextBlock Style="{StaticResource CardTitle}" Text="Modifica modello"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="2*"/>
+                                            <ColumnDefinition Width="12"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Style="{StaticResource FieldLabel}" Text="Nome"/>
+                                            <TextBox x:Name="EdName"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Style="{StaticResource FieldLabel}" Text="Categoria"/>
+                                            <ComboBox x:Name="EdCategory" IsEditable="True">
+                                                <ComboBoxItem Content="Deep Sky"/>
+                                                <ComboBoxItem Content="Planetario"/>
+                                                <ComboBoxItem Content="Post-produzione"/>
+                                            </ComboBox>
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="Descrizione"/>
+                                    <TextBox x:Name="EdDescription" TextWrapping="Wrap"/>
+                                </StackPanel>
+
+                                <Grid Grid.Row="1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <DockPanel Grid.Column="0">
+                                        <TextBlock DockPanel.Dock="Top" Style="{StaticResource FieldLabel}"
+                                                   Text="Cartelle (una per riga · \ per sottocartelle · {night} = una per notte)"/>
+                                        <TextBox x:Name="EdFolders" Style="{StaticResource CodeBox}" AcceptsReturn="True"/>
+                                    </DockPanel>
+                                    <DockPanel Grid.Column="2">
+                                        <TextBlock DockPanel.Dock="Top" Style="{StaticResource FieldLabel}" Text="Passi del workflow (uno per riga)"/>
+                                        <TextBox x:Name="EdSteps" Style="{StaticResource CodeBox}" FontFamily="{StaticResource UiFont}"
+                                                 AcceptsReturn="True" TextWrapping="Wrap" HorizontalScrollBarVisibility="Disabled"/>
+                                    </DockPanel>
+                                </Grid>
+
+                                <StackPanel Grid.Row="2">
+                                    <TextBlock Style="{StaticResource FieldLabel}"
+                                               Text="Software da avviare (facoltativo) · es. PixInsight.exe, Photoshop.exe, siril.exe"/>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Content="Sfoglia…" Margin="8,0,0,0" Click="BrowseSoftware_Click"/>
+                                        <TextBox x:Name="EdSoftware"/>
+                                    </DockPanel>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="Argomenti · {session} = cartella della sessione"/>
+                                    <TextBox x:Name="EdArguments"/>
+                                    <Button Content="Salva modello" Style="{StaticResource PrimaryButton}"
+                                            HorizontalAlignment="Left" Margin="0,16,0,0" Click="SavePreset_Click"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </TabItem>
+            </TabControl>
+        </DockPanel>
+    </Grid>
+</Window>

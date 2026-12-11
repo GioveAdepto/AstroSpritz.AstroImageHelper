@@ -26,6 +26,7 @@ public static class DefaultPresets
         new Preset
         {
             Name = "AstroGiove – Deep Sky (script V3)",
+            OpenWithPixInsight = true,
             Category = "Deep Sky",
             Description = "Il set di cartelle dello script originale: calibrazione + cartella PIX per PixInsight.",
             Folders = { "LIGHT", "DARK", "DARK\\DARK_FLAT", "FLAT", "BIAS", "PIX", "PIX\\StarAligned" },
@@ -42,6 +43,7 @@ public static class DefaultPresets
         new Preset
         {
             Name = "PixInsight WBPP (OSC / DSLR)",
+            OpenWithPixInsight = true,
             Category = "Deep Sky",
             Description = "Struttura pensata per WeightedBatchPreprocessing: calibrazioni separate, output WBPP dedicato, progetto e export.",
             Folders = { "01_LIGHT", "02_DARK", "03_FLAT", "04_DARK_FLAT", "05_BIAS", "10_WBPP_OUTPUT", "20_PROCESS", "20_PROCESS\\Projects", "30_FINALI", "30_FINALI\\WEB" },
@@ -57,6 +59,7 @@ public static class DefaultPresets
         new Preset
         {
             Name = "PixInsight Mono LRGB + Narrowband",
+            OpenWithPixInsight = true,
             Category = "Deep Sky",
             Description = "Camera mono con ruota portafiltri: light e flat divisi per filtro, ideale per WBPP con keyword FILTER.",
             Folders =
@@ -104,6 +107,7 @@ public static class DefaultPresets
         new Preset
         {
             Name = "Multi-notte (una cartella per notte)",
+            OpenWithPixInsight = true,
             Category = "Deep Sky",
             Description = "Più notti sullo stesso soggetto: {night} crea una cartella per ogni notte aggiunta alla sessione, con le sue calibrazioni; l'integrazione finale è comune.",
             Folders =

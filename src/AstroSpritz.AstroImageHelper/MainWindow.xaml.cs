@@ -44,6 +44,8 @@ public partial class MainWindow : Window
         InstrumentCombo.ItemsSource = _settings.Instruments;
         InstrumentCombo.Text = _settings.LastInstrument ?? string.Empty;
 
+        RefreshPixInsightStatus();
+
         PresetCombo.SelectedItem = _presets.FirstOrDefault(p => p.Name == _settings.LastPresetName) ?? _presets.FirstOrDefault();
         PresetList.SelectedIndex = _presets.Count > 0 ? 0 : -1;
 
@@ -188,15 +190,7 @@ public partial class MainWindow : Window
                 SessionBuilder.OpenInExplorer(result.SessionFolder);
 
             if (LaunchSoftwareCheck.IsChecked == true)
-            {
-                if (string.IsNullOrWhiteSpace(request.Preset.SoftwarePath))
-                    AppendLog("Nessun software configurato per questo modello (scheda Modelli di workflow).");
-                else
-                {
-                    SessionBuilder.LaunchSoftware(request.Preset, result.SessionFolder);
-                    AppendLog($"Avviato: {System.IO.Path.GetFileName(request.Preset.SoftwarePath)}");
-                }
-            }
+                LaunchForSession(request.Preset, result);
 
             RememberArchiveValues(request);
             SaveSettings();
@@ -206,6 +200,67 @@ public partial class MainWindow : Window
             AppendLog($"ERRORE: {ex.Message}");
             Warn(ex.Message);
         }
+    }
+
+    private void LaunchForSession(Preset preset, SessionResult result)
+    {
+        var wantsPixInsight = preset.OpenWithPixInsight || !string.IsNullOrWhiteSpace(preset.PixInsightIconSet);
+        if (wantsPixInsight)
+        {
+            var exe = PixInsightLocator.Find(_settings.PixInsightPath);
+            if (exe == null)
+            {
+                AppendLog("PixInsight non trovato: indicalo con \"Sfoglia…\" nella sezione PixInsight.");
+                return;
+            }
+            PixInsightLocator.Launch(exe, result.IconSetCopy, result.SessionFolder);
+            AppendLog(result.IconSetCopy == null
+                ? "Avviato PixInsight"
+                : $"Avviato PixInsight con il set di icone {System.IO.Path.GetFileName(result.IconSetCopy)}");
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(preset.SoftwarePath))
+        {
+            AppendLog("Nessun software configurato per questo modello (scheda Modelli di workflow).");
+            return;
+        }
+        SessionBuilder.LaunchSoftware(preset, result.SessionFolder);
+        AppendLog($"Avviato: {System.IO.Path.GetFileName(preset.SoftwarePath)}");
+    }
+
+    // ------------------------------------------------------------- PixInsight
+
+    private void RefreshPixInsightStatus()
+    {
+        var exe = PixInsightLocator.Find(_settings.PixInsightPath);
+        PixInsightStatus.Text = exe ?? "Non trovato: usa Sfoglia… per indicare PixInsight.exe";
+        PixInsightStatus.ToolTip = exe;
+    }
+
+    private void DetectPixInsight_Click(object sender, RoutedEventArgs e)
+    {
+        _settings.PixInsightPath = null;
+        RefreshPixInsightStatus();
+        SaveSettings();
+    }
+
+    private void BrowsePixInsight_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Dov'è PixInsight.exe?",
+            Filter = "PixInsight (PixInsight.exe)|PixInsight.exe|Programmi (*.exe)|*.exe"
+        };
+        if (dialog.ShowDialog(this) != true) return;
+        if (!PixInsightLocator.IsValid(dialog.FileName))
+        {
+            Warn("Seleziona il file PixInsight.exe (di solito in C:\\Program Files\\PixInsight\\bin).");
+            return;
+        }
+        _settings.PixInsightPath = dialog.FileName;
+        RefreshPixInsightStatus();
+        SaveSettings();
     }
 
     private void AppendLog(string line)
@@ -230,6 +285,8 @@ public partial class MainWindow : Window
         EdSteps.Text = p == null ? string.Empty : string.Join(Environment.NewLine, p.Steps);
         EdSoftware.Text = p?.SoftwarePath ?? string.Empty;
         EdArguments.Text = p?.SoftwareArguments ?? string.Empty;
+        EdIconSet.Text = p?.PixInsightIconSet ?? string.Empty;
+        EdOpenWithPixInsight.IsChecked = p?.OpenWithPixInsight ?? false;
     }
 
     private void SavePreset_Click(object sender, RoutedEventArgs e)
@@ -248,6 +305,8 @@ public partial class MainWindow : Window
         p.Steps = SplitLines(EdSteps.Text);
         p.SoftwarePath = NullIfEmpty(EdSoftware.Text);
         p.SoftwareArguments = NullIfEmpty(EdArguments.Text);
+        p.PixInsightIconSet = NullIfEmpty(EdIconSet.Text);
+        p.OpenWithPixInsight = EdOpenWithPixInsight.IsChecked == true;
 
         PersistPresets();
         RefreshLists(p);
@@ -301,6 +360,20 @@ public partial class MainWindow : Window
         };
         if (dialog.ShowDialog(this) == true) EdSoftware.Text = dialog.FileName;
     }
+
+    private void BrowseIconSet_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Scegli il set di process icon di PixInsight",
+            Filter = "Process icon PixInsight (*.xpsm)|*.xpsm|Tutti i file (*.*)|*.*"
+        };
+        if (dialog.ShowDialog(this) != true) return;
+        EdIconSet.Text = dialog.FileName;
+        EdOpenWithPixInsight.IsChecked = true;
+    }
+
+    private void ClearIconSet_Click(object sender, RoutedEventArgs e) => EdIconSet.Text = string.Empty;
 
     private void RefreshLists(Preset? select)
     {

@@ -30,6 +30,13 @@ public static class JsonStore
             presets = DefaultPresets.Create();
             SavePresets(presets);
         }
+        else if (!File.ReadAllText(PresetsFile).Contains(nameof(Preset.OpenWithPixInsight)))
+        {
+            // File della v0.1: attiva PixInsight sui modelli predefiniti che lo usano.
+            var defaults = DefaultPresets.Create().Where(d => d.OpenWithPixInsight).Select(d => d.Name).ToHashSet();
+            foreach (var p in presets.Where(p => defaults.Contains(p.Name))) p.OpenWithPixInsight = true;
+            SavePresets(presets);
+        }
         return presets;
     }
 

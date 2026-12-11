@@ -9,9 +9,15 @@
     <RootNamespace>AstroSpritz.AstroImageHelper</RootNamespace>
     <AssemblyName>AstroImageHelper</AssemblyName>
     <Product>AstroSpritz AstroImageHelper</Product>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <!-- Permette di compilare anche da macchine non Windows (CI) -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+    <Resource Include="Assets\logo.png" />
+  </ItemGroup>
 
 </Project>

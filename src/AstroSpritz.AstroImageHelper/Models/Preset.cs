@@ -21,6 +21,12 @@ public class Preset
     /// <summary>Argomenti per il software. Token: {session} = cartella della sessione.</summary>
     public string? SoftwareArguments { get; set; }
 
+    /// <summary>Se vero, a fine creazione apre PixInsight (trovato in automatico).</summary>
+    public bool OpenWithPixInsight { get; set; }
+
+    /// <summary>Set di process icon di PixInsight (.xpsm) da caricare insieme alla sessione.</summary>
+    public string? PixInsightIconSet { get; set; }
+
     public Preset Clone() => new()
     {
         Name = Name,
@@ -29,7 +35,9 @@ public class Preset
         Folders = new List<string>(Folders),
         Steps = new List<string>(Steps),
         SoftwarePath = SoftwarePath,
-        SoftwareArguments = SoftwareArguments
+        SoftwareArguments = SoftwareArguments,
+        OpenWithPixInsight = OpenWithPixInsight,
+        PixInsightIconSet = PixInsightIconSet
     };
 
     public override string ToString() => $"[{Category}] {Name}";

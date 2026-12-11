@@ -17,6 +17,9 @@ public class AppSettings
     public string? LastCategory { get; set; }
     public string? LastInstrument { get; set; }
 
+    /// <summary>Percorso di PixInsight.exe scelto a mano; se vuoto viene cercato in automatico.</summary>
+    public string? PixInsightPath { get; set; }
+
     /// <summary>Struttura archivio. Token: {categoria} {tipo} {target} {strumento} {date} {year} {preset}</summary>
     public string PathPattern { get; set; } = DefaultPathPattern;
     public const string DefaultPathPattern = @"{categoria}\{tipo}\{target}\{strumento}\{date}";

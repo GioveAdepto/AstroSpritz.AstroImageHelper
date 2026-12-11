@@ -4,6 +4,7 @@
         Title="AstroSpritz · AstroImageHelper"
         Width="1180" Height="820" MinWidth="960" MinHeight="660"
         WindowStartupLocation="CenterScreen"
+        Icon="Assets/app.ico"
         Language="it-IT"
         FontFamily="{StaticResource UiFont}" FontSize="13"
         Foreground="{StaticResource Fg}"
@@ -29,23 +30,13 @@
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <!-- Logo: pianeta con anello -->
-                <Grid Width="52" Height="52" Margin="0,0,14,0">
-                    <Ellipse Width="40" Height="40">
-                        <Ellipse.Fill>
-                            <RadialGradientBrush GradientOrigin="0.3,0.3">
-                                <GradientStop Color="#F7C9A0" Offset="0"/>
-                                <GradientStop Color="#C8743E" Offset="0.55"/>
-                                <GradientStop Color="#5A2A18" Offset="1"/>
-                            </RadialGradientBrush>
-                        </Ellipse.Fill>
-                    </Ellipse>
-                    <Ellipse Width="56" Height="16" StrokeThickness="2.5" Stroke="{StaticResource AccentGradient}">
-                        <Ellipse.RenderTransform>
-                            <RotateTransform Angle="-18" CenterX="28" CenterY="8"/>
-                        </Ellipse.RenderTransform>
-                    </Ellipse>
-                </Grid>
+                <!-- Logo (stessa grafica dell'icona dell'app: Assets/logo.png) -->
+                <Image Source="Assets/logo.png" Width="58" Height="58" Margin="0,0,16,0"
+                       RenderOptions.BitmapScalingMode="HighQuality">
+                    <Image.Effect>
+                        <DropShadowEffect Color="{StaticResource AccentColor}" BlurRadius="24" ShadowDepth="0" Opacity="0.45"/>
+                    </Image.Effect>
+                </Image>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <TextBlock FontSize="26" FontWeight="Bold">
                         <Run Text="Astro" Foreground="{StaticResource Fg}"/><Run Text="ImageHelper" Foreground="{StaticResource AccentGradient}"/>
@@ -163,9 +154,19 @@
                                         </DockPanel>
                                         <WrapPanel Margin="0,10,0,0">
                                             <CheckBox x:Name="OpenExplorerCheck" Content="Apri in Esplora risorse"/>
-                                            <CheckBox x:Name="LaunchSoftwareCheck" Content="Avvia il software del modello"/>
+                                            <CheckBox x:Name="LaunchSoftwareCheck" Content="Avvia il software (PixInsight con il set di icone)"/>
                                             <CheckBox x:Name="SessionInfoCheck" Content="Crea SESSIONE.txt"/>
                                         </WrapPanel>
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="PixInsight"/>
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="Sfoglia…" Margin="8,0,0,0" Click="BrowsePixInsight_Click"/>
+                                            <Button DockPanel.Dock="Right" Content="Rileva" Margin="8,0,0,0" Click="DetectPixInsight_Click"/>
+                                            <Border Background="#0D1324" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                                                    CornerRadius="8" Padding="10,7">
+                                                <TextBlock x:Name="PixInsightStatus" TextTrimming="CharacterEllipsis"
+                                                           Foreground="{StaticResource Muted}"/>
+                                            </Border>
+                                        </DockPanel>
                                     </StackPanel>
                                 </Border>
 
@@ -288,6 +289,16 @@
                                     </DockPanel>
                                     <TextBlock Style="{StaticResource FieldLabel}" Text="Argomenti · {session} = cartella della sessione"/>
                                     <TextBox x:Name="EdArguments"/>
+
+                                    <TextBlock Style="{StaticResource FieldLabel}"
+                                               Text="PixInsight · set di process icon (.xpsm) da aprire con la sessione"/>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Content="Rimuovi" Margin="8,0,0,0" Click="ClearIconSet_Click"/>
+                                        <Button DockPanel.Dock="Right" Content="Sfoglia…" Margin="8,0,0,0" Click="BrowseIconSet_Click"/>
+                                        <TextBox x:Name="EdIconSet"/>
+                                    </DockPanel>
+                                    <CheckBox x:Name="EdOpenWithPixInsight" Margin="0,10,0,0"
+                                              Content="Apri PixInsight a fine creazione (trovato in automatico; carica il set di icone se indicato)"/>
                                     <Button Content="Salva modello" Style="{StaticResource PrimaryButton}"
                                             HorizontalAlignment="Left" Margin="0,16,0,0" Click="SavePreset_Click"/>
                                 </StackPanel>

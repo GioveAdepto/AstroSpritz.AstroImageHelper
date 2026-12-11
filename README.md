@@ -26,11 +26,23 @@ Nasce dallo script *"del pigro astrofotografo" V3* (`NewSessionAP_AstroGiove.BAT
   e può avviare il software associato al modello.
 - Modelli e impostazioni in JSON in `%AppData%\AstroSpritz\AstroImageHelper\`.
 
+## PixInsight e set di icone
+- L'app **trova da sola PixInsight** (registro di Windows, poi `C:\Program Files\PixInsight\bin`).
+  Se non lo trova, indicalo con *Sfoglia…* nella sezione PixInsight; *Rileva* torna alla ricerca automatica.
+- Ogni modello può avere un **set di process icon** (`.xpsm`, quello che salvi da PixInsight con
+  *Process Icons › Save Process Icons*) e l'opzione **Apri PixInsight a fine creazione**.
+- Alla creazione il set viene **copiato nella cartella della sessione** (una copia già presente non viene
+  sovrascritta), poi PixInsight viene avviato aprendo quella copia: le icone compaiono già pronte e le modifiche
+  restano legate alla sessione, senza toccare il set originale.
+- I modelli predefiniti che usano PixInsight (AstroGiove Deep Sky, WBPP, Mono, Multi-notte) hanno già l'apertura
+  attiva: basta associare il tuo `.xpsm`.
+
 ## Interfaccia e personalizzazione grafica
 Tema scuro "cielo notturno" senza librerie esterne, pensato per essere ritoccato:
 - `Themes/Colors.xaml` → **palette** (sfondo, superfici, accento, sfumatura, font). Cambiando qui cambia tutta l'app.
 - `Themes/Controls.xaml` → **forma dei controlli** (pulsanti, campi, combo, tab a pillola, checkbox, scrollbar, card).
 - `MainWindow.xaml` → layout a card.
+- `Assets/app.ico` e `Assets/logo.png` → icona dell'eseguibile/finestra e logo nell'intestazione.
 
 ## Modelli inclusi
 | Modello | Categoria | Cartelle principali |

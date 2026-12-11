@@ -22,6 +22,8 @@ public record SessionRequest(
 public class SessionResult
 {
     public string SessionFolder { get; set; } = string.Empty;
+    /// <summary>Copia del set di icone PixInsight nella cartella della sessione (se presente).</summary>
+    public string? IconSetCopy { get; set; }
     public List<string> Log { get; } = new();
 }
 
@@ -133,6 +135,8 @@ public static class SessionBuilder
             }
         }
 
+        result.IconSetCopy = CopyIconSet(r.Preset, result.SessionFolder, result.Log);
+
         if (r.WriteSessionInfo)
         {
             var infoFile = System.IO.Path.Combine(result.SessionFolder, "SESSIONE.txt");
@@ -148,6 +152,32 @@ public static class SessionBuilder
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// Copia il set di icone .xpsm nella sessione: così puoi modificare le icone per questa sessione
+    /// senza toccare il set originale. Una copia già presente non viene sovrascritta.
+    /// </summary>
+    private static string? CopyIconSet(Preset preset, string sessionFolder, List<string> log)
+    {
+        if (string.IsNullOrWhiteSpace(preset.PixInsightIconSet)) return null;
+        if (!File.Exists(preset.PixInsightIconSet))
+        {
+            log.Add($"Attenzione! Set di icone non trovato: {preset.PixInsightIconSet}");
+            return null;
+        }
+
+        var target = System.IO.Path.Combine(sessionFolder, System.IO.Path.GetFileName(preset.PixInsightIconSet));
+        if (File.Exists(target))
+        {
+            log.Add($"Set di icone già presente nella sessione: {System.IO.Path.GetFileName(target)}");
+        }
+        else
+        {
+            File.Copy(preset.PixInsightIconSet, target);
+            log.Add($"Set di icone PixInsight copiato: {System.IO.Path.GetFileName(target)}");
+        }
+        return target;
     }
 
     public static void OpenInExplorer(string folder) =>
@@ -178,6 +208,8 @@ public static class SessionBuilder
         sb.AppendLine($"Strumento : {r.Instrument}");
         sb.AppendLine($"Notti     : {string.Join(", ", nights.Select(NightName))} ({nights.Count})");
         sb.AppendLine($"Workflow  : {r.Preset.Name}");
+        if (!string.IsNullOrWhiteSpace(r.Preset.PixInsightIconSet))
+            sb.AppendLine($"Icone PI  : {System.IO.Path.GetFileName(r.Preset.PixInsightIconSet)}");
         sb.AppendLine($"Creato il : {DateTime.Now:yyyy-MM-dd HH:mm}");
         sb.AppendLine();
         if (!string.IsNullOrWhiteSpace(r.Preset.Description))

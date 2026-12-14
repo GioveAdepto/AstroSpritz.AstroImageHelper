@@ -90,3 +90,8 @@ src/AstroSpritz.AstroImageHelper/
 - Import automatico dei frame dalla cartella di acquisizione (NINA/ASIAIR/SharpCap) smistando per IMAGETYP/FILTER dagli header FITS.
 - Libreria di master dark/bias collegata alla sessione.
 - Esporta/importa modelli per condividerli con altri astrofotografi.
+
+## Logo
+Il logo ("Controluce") è generato da `tools/render_logo.py` (Python + numpy + Pillow):
+`python tools/render_logo.py <cartella_output> B` crea `logo_B.png` a 1024 px, da cui derivano
+`Assets/logo.png` e `Assets/app.ico`.

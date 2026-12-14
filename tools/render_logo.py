@@ -127,20 +127,26 @@ def scene(cx, cy, R, tilt_deg, ring_in, ring_out, k, ring_cols, light, rim_col, 
     rc = rc*(0.85 + 0.35*w[..., None]*0)          # base
     # ombra del pianeta sull'anello (lato opposto alla luce, dietro)
     # ombra del pianeta sull'anello: cade sulla parte posteriore, dal lato opposto alla luce
-    sx, sy = dx + L[0]*R*0.55, dy + L[1]*R*0.55
-    sd = np.sqrt(sx**2 + sy**2)/R
-    ps = smooth(1.08, 0.92, sd) * (v < 0)
-    rc = rc*(1 - 0.75*ps)[..., None]
+    # cilindro d'ombra proiettato lungo -L: banda netta sull'anello posteriore
+    Lxy = np.array([L[0], L[1]], np.float32); Lxy /= np.linalg.norm(Lxy)
+    along = -(dx*Lxy[0] + dy*Lxy[1])            # distanza nel verso opposto alla luce
+    across = np.abs(-dx*Lxy[1] + dy*Lxy[0])     # distanza dall'asse dell'ombra
+    ps = smooth(1.0, 0.97, across/R) * smooth(0.0, 0.25*R, along) * (v < 0)
+    rc = rc*(1 - 0.68*ps)[..., None]
+    shadow_mask = ps
     Rg = np.zeros((S, S, 4), np.float32); Rg[..., :3] = np.clip(rc, 0, 1); Rg[..., 3] = np.clip(dens*ring_alpha, 0, 1)
+    glow_src = Rg.copy(); glow_src[..., 3] *= (1 - 0.7*shadow_mask)   # la parte in ombra non brilla
     front = Rg.copy(); front[..., 3] *= (v > 0)
     back = Rg.copy(); back[..., 3] *= (v <= 0)
+    back_glow = glow_src.copy(); back_glow[..., 3] *= (v <= 0)
+    scene.back_glow = back_glow
     return P, front, back
 
 def compose(bg, P, front, back, glow_col, glow_k, ring_glow_k, frame):
     img = bg
     halo = P.copy(); halo[..., :3] = np.array(glow_col, np.float32)/255
     img = add(img, blur(halo, 70), glow_k)
-    img = add(img, blur(back, 18), ring_glow_k*0.6)
+    img = add(img, blur(getattr(scene, "back_glow", back), 18), ring_glow_k*0.6)
     img = over(img, back)
     img = over(img, P)
     img = add(img, blur(front, 18), ring_glow_k)
